@@ -186,7 +186,7 @@
 
                 <!-- Subject Line -->
                 <div class="subject-line mb-3">
-                    <strong>Subject :</strong> <span class="fw-bold">{{ quotation.subject || quotation.title }}</span>
+                    <strong>Subject :</strong> <span class="fw-bold">{{ quotation.title }}</span>
                 </div>
 
                 <div class="salutation-line mb-2">
@@ -299,7 +299,7 @@
             <!-- Page 3 Body Content (Costing Table) -->
             <div class="page3-body-content flex-grow-1 pt-2 px-2">
                 <h5 class="scope-heading-underlined mb-3 text-center">
-                    <em>Quotation for {{ quotation.subject || quotation.title }}</em>
+                    <em>Quotation for {{ quotation.title }}</em>
                 </h5>
 
                 <div class="table-responsive">
