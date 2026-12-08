@@ -215,7 +215,7 @@ class PlainLedgerController extends Controller
     }
 
     /**
-     * Validate plain ledger store/update requests, ensuring voucher_no contains only digits.
+     * Validate plain ledger store/update requests.
      */
     private function validatePlainLedger(Request $request): array
     {
@@ -225,11 +225,9 @@ class PlainLedgerController extends Controller
             'type' => 'required|in:debit,credit',
             'payment_type' => 'required|in:cash,transfer,sales,purchase',
             'particular_type' => 'required|in:Voucher,Bill,Paid,Receipt',
-            'voucher_no' => ['nullable', 'string', 'max:100', 'regex:/^[0-9]+$/'],
+            'voucher_no' => 'nullable|string|max:100',
             'amount' => 'required|numeric|min:0',
             'date' => 'required|date',
-        ], [
-            'voucher_no.regex' => 'Manual Voucher No. must contain only numeric digits (no letters or special characters).',
         ]);
     }
 

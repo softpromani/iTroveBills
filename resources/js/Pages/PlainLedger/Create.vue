@@ -83,15 +83,7 @@
 
                                 <div>
                                     <InputLabel for="voucher_no" value="Manual Voucher No." />
-                                    <TextInput
-                                        id="voucher_no"
-                                        type="text"
-                                        inputmode="numeric"
-                                        v-model="form.voucher_no"
-                                        @input="(e) => sanitizeVoucherNoInput(e, form)"
-                                        class="mt-1 block w-full"
-                                        placeholder="Enter voucher number"
-                                    />
+                                    <TextInput id="voucher_no" type="text" v-model="form.voucher_no" class="mt-1 block w-full" placeholder="Enter voucher number" />
                                     <InputError class="mt-2" :message="form.errors.voucher_no" />
                                 </div>
 
@@ -125,7 +117,6 @@ import PrimaryButton from "@/Components/PrimaryButton.vue";
 import Dropdown from "primevue/dropdown";
 import { Head, Link, useForm } from "@inertiajs/vue3";
 import { ref, watch, computed } from "vue";
-import { sanitizeVoucherNoInput, validateVoucherNo } from "@/Utils/ledgerValidation";
 
 const props = defineProps({
     customers: Array,
@@ -178,9 +169,6 @@ watch(selectedAccount, (val) => {
 });
 
 const submit = () => {
-    if (!validateVoucherNo(form)) {
-        return;
-    }
     form.post(route("ink.store"));
 };
 </script>
