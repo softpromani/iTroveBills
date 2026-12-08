@@ -48,9 +48,9 @@
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm">
                                             <span 
-                                                :class="ledger.type === 'debit' ? 'text-blue-600 font-semibold' : 'text-red-600 font-semibold'"
+                                                :class="ledger.type === 'credit' ? 'text-green-600 font-semibold' : 'text-red-600 font-semibold'"
                                             >
-                                                {{ ledger.type === 'debit' ? 'Debit (+)' : 'Credit (-)' }}
+                                                {{ ledger.type === 'credit' ? 'Credit (+)' : 'Debit (-)' }}
                                             </span>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 uppercase">{{ ledger.payment_type }}</td>

@@ -56,16 +56,7 @@ class PlainLedgerController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'seller_customer_id' => 'nullable|exists:seller_customers,id',
-            'party_id' => 'nullable|exists:parties,id',
-            'type' => 'required|in:debit,credit',
-            'payment_type' => 'required|in:cash,transfer,sales,purchase',
-            'particular_type' => 'required|in:Voucher,Bill,Paid,Receipt',
-            'voucher_no' => 'nullable|string|max:100',
-            'amount' => 'required|numeric|min:0',
-            'date' => 'required|date',
-        ]);
+        $this->validatePlainLedger($request);
 
         if (!$request->seller_customer_id && !$request->party_id) {
             return back()->withErrors(['seller_customer_id' => 'Please select either a customer or a party.'])->withInput();
@@ -151,16 +142,7 @@ class PlainLedgerController extends Controller
             abort(403);
         }
 
-        $request->validate([
-            'seller_customer_id' => 'nullable|exists:seller_customers,id',
-            'party_id' => 'nullable|exists:parties,id',
-            'type' => 'required|in:debit,credit',
-            'payment_type' => 'required|in:cash,transfer,sales,purchase',
-            'particular_type' => 'required|in:Voucher,Bill,Paid,Receipt',
-            'voucher_no' => 'nullable|string|max:100',
-            'amount' => 'required|numeric|min:0',
-            'date' => 'required|date',
-        ]);
+        $this->validatePlainLedger($request);
 
         if (!$request->seller_customer_id && !$request->party_id) {
             return back()->withErrors(['seller_customer_id' => 'Please select either a customer or a party.'])->withInput();
@@ -230,6 +212,25 @@ class PlainLedgerController extends Controller
         $ledger->delete();
 
         return redirect()->route('ink.index')->with('success', 'Plain Ledger entry deleted successfully.');
+    }
+
+    /**
+     * Validate plain ledger store/update requests, ensuring voucher_no contains only digits.
+     */
+    private function validatePlainLedger(Request $request): array
+    {
+        return $request->validate([
+            'seller_customer_id' => 'nullable|exists:seller_customers,id',
+            'party_id' => 'nullable|exists:parties,id',
+            'type' => 'required|in:debit,credit',
+            'payment_type' => 'required|in:cash,transfer,sales,purchase',
+            'particular_type' => 'required|in:Voucher,Bill,Paid,Receipt',
+            'voucher_no' => ['nullable', 'string', 'max:100', 'regex:/^[0-9]+$/'],
+            'amount' => 'required|numeric|min:0',
+            'date' => 'required|date',
+        ], [
+            'voucher_no.regex' => 'Manual Voucher No. must contain only numeric digits (no letters or special characters).',
+        ]);
     }
 
     public function report(Request $request)

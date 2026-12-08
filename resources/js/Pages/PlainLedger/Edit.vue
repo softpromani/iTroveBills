@@ -42,8 +42,8 @@
                                         class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
                                         required
                                     >
-                                        <option value="debit">Debit (+)</option>
-                                        <option value="credit">Credit (-)</option>
+                                        <option value="debit">Debit (-)</option>
+                                        <option value="credit">Credit (+)</option>
                                     </select>
                                     <InputError class="mt-2" :message="form.errors.type" />
                                 </div>
@@ -82,7 +82,15 @@
 
                                 <div>
                                     <InputLabel for="voucher_no" value="Manual Voucher No." />
-                                    <TextInput id="voucher_no" type="text" v-model="form.voucher_no" class="mt-1 block w-full" placeholder="Enter voucher number" />
+                                    <TextInput
+                                        id="voucher_no"
+                                        type="text"
+                                        inputmode="numeric"
+                                        v-model="form.voucher_no"
+                                        @input="(e) => sanitizeVoucherNoInput(e, form)"
+                                        class="mt-1 block w-full"
+                                        placeholder="Enter voucher number"
+                                    />
                                     <InputError class="mt-2" :message="form.errors.voucher_no" />
                                 </div>
 
@@ -116,6 +124,7 @@ import PrimaryButton from "@/Components/PrimaryButton.vue";
 import Dropdown from "primevue/dropdown";
 import { Head, Link, useForm } from "@inertiajs/vue3";
 import { ref, watch, onMounted, computed } from "vue";
+import { sanitizeVoucherNoInput, validateVoucherNo } from "@/Utils/ledgerValidation";
 
 const props = defineProps({
     ledger: Object,
@@ -177,6 +186,9 @@ watch(selectedAccount, (val) => {
 });
 
 const submit = () => {
+    if (!validateVoucherNo(form)) {
+        return;
+    }
     form.post(route("ink.update", props.ledger.id));
 };
 </script>
