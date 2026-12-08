@@ -63,6 +63,29 @@ jobs:
             -o BatchMode=yes \
             "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" \
             "whoami && pwd"
+      - name: Pull latest code on server
+        run: |
+          ssh -p "${{ secrets.SSH_PORT }}" \
+            -i ~/.ssh/hostinger_deploy_rsa \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" << 'EOF'
+
+            set -e
+
+            cd "${{ secrets.PROJECT_PATH }}"
+
+            echo "🛠 Putting app in maintenance mode..."
+            php artisan down || true
+
+            echo "🧹 Resetting any tracked build files before pull..."
+            git checkout -- public/build 2>/dev/null || true
+
+            echo "🔄 Pulling latest changes..."
+            git pull origin master
+
+          EOF
+
       - name: Prepare remote build directory
         run: |
           ssh -p "${{ secrets.SSH_PORT }}" \
@@ -74,7 +97,7 @@ jobs:
       # Upload only Vite build folder
       - name: Upload built assets (Vite)
         run: |
-          rsync -avz \
+          rsync -avz --delete \
             -e "ssh -p ${{ secrets.SSH_PORT }} -i ~/.ssh/hostinger_deploy_rsa -o IdentitiesOnly=yes -o BatchMode=yes" \
             public/build/ \
             "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}:${{ secrets.PROJECT_PATH }}/public/build/"
@@ -91,12 +114,6 @@ jobs:
             set -e
 
             cd "${{ secrets.PROJECT_PATH }}"
-
-            echo "🛠 Putting app in maintenance mode..."
-            php artisan down || true
-
-            echo "🔄 Pulling latest changes..."
-            git pull origin master
 
             echo "📦 Checking if composer install is needed..."
             CHANGED=false
