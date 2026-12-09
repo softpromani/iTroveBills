@@ -64,8 +64,6 @@
                             {{ props.invoice.customer.address }}<br>
                             GST/TPIN/TIN NO: <strong>{{ props.invoice.customer.gstin ?? "No ID/TPIN/TIN NO"
                                 }}</strong><br>
-                            State Name: {{ getStateName(props.invoice.customer.gstin) }}, Code: {{
-                                props.invoice.customer.gstin?.substring(0, 2) }}<br />
                             Phone: <strong>{{ props.invoice.customer.mobile }}</strong>
                         </div>
                     </div>
