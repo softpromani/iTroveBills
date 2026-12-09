@@ -12,26 +12,34 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('countries', function (Blueprint $table) {
-            $table->id();
-            $table->string('name')->unique();
-            $table->string('code', 10)->unique();
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('countries')) {
+            Schema::create('countries', function (Blueprint $table) {
+                $table->id();
+                $table->string('name')->unique();
+                $table->string('code', 10)->unique();
+                $table->timestamps();
+            });
+        }
 
-        Schema::create('states', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('country_id')->constrained('countries')->onDelete('cascade');
-            $table->string('name');
-            $table->string('state_code', 20)->nullable();
-            $table->timestamps();
+        if (!Schema::hasTable('states')) {
+            Schema::create('states', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('country_id')->constrained('countries')->onDelete('cascade');
+                $table->string('name');
+                $table->string('state_code', 20)->nullable();
+                $table->timestamps();
 
-            $table->unique(['country_id', 'name']);
-        });
+                $table->unique(['country_id', 'name']);
+            });
+        }
 
         Schema::table('companies', function (Blueprint $table) {
-            $table->foreignId('country_id')->nullable()->after('pin')->constrained('countries')->nullOnDelete();
-            $table->foreignId('state_id')->nullable()->after('country_id')->constrained('states')->nullOnDelete();
+            if (!Schema::hasColumn('companies', 'country_id')) {
+                $table->foreignId('country_id')->nullable()->after('pin')->constrained('countries')->nullOnDelete();
+            }
+            if (!Schema::hasColumn('companies', 'state_id')) {
+                $table->foreignId('state_id')->nullable()->after('country_id')->constrained('states')->nullOnDelete();
+            }
         });
 
         // Populate India & Bhutan countries and states automatically on migrate
