@@ -73,6 +73,16 @@ class SellerCustomers extends Model
                 if ($existing->trashed()) {
                     $existing->restore();
                 }
+                $updates = [];
+                if (empty($existing->country_id) && !empty($details['country_id'])) {
+                    $updates['country_id'] = $details['country_id'];
+                }
+                if (empty($existing->state_id) && !empty($details['state_id'])) {
+                    $updates['state_id'] = $details['state_id'];
+                }
+                if (!empty($updates)) {
+                    $existing->update($updates);
+                }
                 return $existing;
             }
         }
@@ -84,6 +94,8 @@ class SellerCustomers extends Model
             'gstin' => $gst,
             'address' => trim((string) ($details['address'] ?? '')),
             'pin' => trim((string) ($details['pin'] ?? '')) ?: '000000',
+            'country_id' => $details['country_id'] ?? null,
+            'state_id' => $details['state_id'] ?? null,
             'status' => Status::moduleStatusId('Company', 'registerd'),
             'tax_type' => self::normalizeTaxType($details['tax_type'] ?? null),
         ]);
@@ -146,6 +158,16 @@ class SellerCustomers extends Model
                 if ($company) {
                     if ($company->trashed()) {
                         $company->restore();
+                    }
+                    $updates = [];
+                    if (empty($company->country_id) && !empty($details['country_id'])) {
+                        $updates['country_id'] = $details['country_id'];
+                    }
+                    if (empty($company->state_id) && !empty($details['state_id'])) {
+                        $updates['state_id'] = $details['state_id'];
+                    }
+                    if (!empty($updates)) {
+                        $company->update($updates);
                     }
                     return $company->id;
                 }

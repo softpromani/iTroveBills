@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Company;
 use App\Models\CompanyLUT;
+use App\Models\Country;
 use App\Models\Status;
 use App\Rules\SecureFileUpload;
 use App\Services\FileSecurityService;
@@ -13,18 +14,20 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class CompanyController extends Controller
 {
     public function index()
     {
-        return Inertia::render('company/index');
+        $countries = Country::listWithStates();
+        return Inertia::render('company/index', compact('countries'));
     }
     public function view_company()
     {
         $company_details = Company::where('seller_id',Auth::id())->paginate(10);
-        $company_details->load('CompanyStatus');
+        $company_details->load('CompanyStatus', 'country', 'state');
         return Inertia::render('company/view', compact('company_details'));
     }
     public function store_company(Request $request)
@@ -36,6 +39,8 @@ class CompanyController extends Controller
             'address'           => 'required|string',
             'city'              => 'required|string',
             'pin'               => 'required',
+            'country_id'        => 'required|exists:countries,id',
+            'state_id'          => ['required', Rule::exists('states', 'id')->where('country_id', $request->country_id)],
             'gstin'             => 'required|unique:companies,gstin',
             'iec'               => 'required',
             'firm_type'         => 'required|string',
@@ -120,6 +125,8 @@ class CompanyController extends Controller
             'address'         => $request->address,
             'city'            => $request->city,
             'pin'             => $request->pin,
+            'country_id'      => $request->country_id,
+            'state_id'        => $request->state_id,
             'gstin'           => $request->gstin,
             'iec'             => $request->iec,
             'firm_type'       => $request->firm_type,
@@ -176,7 +183,8 @@ class CompanyController extends Controller
 
     public function edit_company(Request $request){
         $edata = Company::find($request->id);
-        return Inertia::render('company/index',compact('edata'));
+        $countries = Country::listWithStates();
+        return Inertia::render('company/index', compact('edata', 'countries'));
     }
 
 
@@ -189,6 +197,8 @@ class CompanyController extends Controller
             'address'           => 'required|string',
             'city'              => 'required|string',
             'pin'               => 'required',
+            'country_id'        => 'required|exists:countries,id',
+            'state_id'          => ['required', Rule::exists('states', 'id')->where('country_id', $request->country_id)],
             'gstin'             => 'required',
             'iec'               => 'required',
             'firm_type'         => 'required|string',
@@ -321,6 +331,8 @@ class CompanyController extends Controller
             'address'           => $request->address,
             'city'              => $request->city,
             'pin'               => $request->pin,
+            'country_id'        => $request->country_id,
+            'state_id'          => $request->state_id,
             'gstin'             => $request->gstin,
             'iec'               => $request->iec,
             'firm_type'         => $request->firm_type,

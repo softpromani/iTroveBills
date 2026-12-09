@@ -16,7 +16,8 @@
         </div>
         <CreateCompany
                         :editdata="edata??''"
-                        class="card p-3 max-w-xl"
+                        :countries="countries"
+                        class="card p-4 w-full"
                     />
     </AuthenticatedLayout>
 </template>
@@ -29,6 +30,7 @@ import { Head } from '@inertiajs/vue3';
 const props = defineProps({
     users: Object,
     edata: Object,
+    countries: { type: Array, default: () => [] },
 })
 
 </script>

@@ -111,14 +111,25 @@
                             <th rowspan="2" width="75" class="border-right border-dark align-middle">Qnty</th>
                             <th rowspan="2" width="80" class="border-right border-dark align-middle">Rate</th>
                             <th rowspan="2" width="95" class="border-right border-dark align-middle">Taxable Value</th>
-                            <th colspan="2" class="border-right border-dark border-bottom align-middle">CGST</th>
-                            <th colspan="2" class="border-dark align-middle">SGST</th>
+                            <template v-if="isIgst">
+                                <th colspan="2" class="border-dark border-bottom align-middle">IGST</th>
+                            </template>
+                            <template v-else>
+                                <th colspan="2" class="border-right border-dark border-bottom align-middle">CGST</th>
+                                <th colspan="2" class="border-dark align-middle">SGST</th>
+                            </template>
                         </tr>
                         <tr class="bg-light text-center small font-weight-bold row-border-bottom">
-                            <th width="50" class="border-right border-dark">Rate</th>
-                            <th width="80" class="border-right border-dark">AMOUNT</th>
-                            <th width="50" class="border-right border-dark">Rate</th>
-                            <th width="80" class="border-dark">AMOUNT</th>
+                            <template v-if="isIgst">
+                                <th width="50" class="border-right border-dark">Rate</th>
+                                <th width="95" class="border-dark">AMOUNT</th>
+                            </template>
+                            <template v-else>
+                                <th width="50" class="border-right border-dark">Rate</th>
+                                <th width="80" class="border-right border-dark">AMOUNT</th>
+                                <th width="50" class="border-right border-dark">Rate</th>
+                                <th width="80" class="border-dark">AMOUNT</th>
+                            </template>
                         </tr>
                     </thead>
                     <tbody>
@@ -135,10 +146,16 @@
                             <td class="text-right border-right border-dark">
                                 {{ formatCurrency(item.rate * item.quantity) }}
                             </td>
-                            <td class="text-center border-right border-dark">{{ formatGstRate(item.gst_percentage / 2) }}%</td>
-                            <td class="text-right border-right border-dark">{{ formatCurrency(item.gst_amount / 2) }}</td>
-                            <td class="text-center border-right border-dark">{{ formatGstRate(item.gst_percentage / 2) }}%</td>
-                            <td class="text-right border-dark">{{ formatCurrency(item.gst_amount / 2) }}</td>
+                            <template v-if="isIgst">
+                                <td class="text-center border-right border-dark">{{ formatGstRate(item.gst_percentage) }}%</td>
+                                <td class="text-right border-dark">{{ formatCurrency(item.gst_amount) }}</td>
+                            </template>
+                            <template v-else>
+                                <td class="text-center border-right border-dark">{{ formatGstRate(item.gst_percentage / 2) }}%</td>
+                                <td class="text-right border-right border-dark">{{ formatCurrency(item.gst_amount / 2) }}</td>
+                                <td class="text-center border-right border-dark">{{ formatGstRate(item.gst_percentage / 2) }}%</td>
+                                <td class="text-right border-dark">{{ formatCurrency(item.gst_amount / 2) }}</td>
+                            </template>
                         </tr>
                     </tbody>
                     <tfoot class="row-border-top">
@@ -147,25 +164,33 @@
                             <td class="text-right border-right border-dark">{{ calculateTotalQty() }}</td>
                             <td class="border-right border-dark"></td>
                             <td class="text-right border-right border-dark" style="white-space: nowrap;">₹{{ formatAmount(calculateTotalTaxable()) }}</td>
-                            <td class="border-right border-dark"></td>
-                            <td class="text-right border-right border-dark" style="white-space: nowrap;">₹{{ formatAmount(calculateTotalTax() / 2) }}</td>
-                            <td class="border-right border-dark"></td>
-                            <td class="text-right border-dark" style="white-space: nowrap;">₹{{ formatAmount(calculateTotalTax() / 2) }}</td>
+                            <template v-if="isIgst">
+                                <td class="border-right border-dark"></td>
+                                <td class="text-right border-dark" style="white-space: nowrap;">₹{{ formatAmount(calculateTotalTax()) }}</td>
+                            </template>
+                            <template v-else>
+                                <td class="border-right border-dark"></td>
+                                <td class="text-right border-right border-dark" style="white-space: nowrap;">₹{{ formatAmount(calculateTotalTax() / 2) }}</td>
+                                <td class="border-right border-dark"></td>
+                                <td class="text-right border-dark" style="white-space: nowrap;">₹{{ formatAmount(calculateTotalTax() / 2) }}</td>
+                            </template>
                         </tr>
                         <tr class="font-weight-bold total-bold border-top border-dark">
-                            <td class="text-right border-right border-dark" colspan="9">Total ( Taxable Value+CGST+SGST+IGST)</td>
+                            <td class="text-right border-right border-dark" :colspan="isIgst ? 7 : 9">
+                                {{ isIgst ? 'Total (Taxable Value + IGST)' : 'Total ( Taxable Value+CGST+SGST+IGST)' }}
+                            </td>
                             <td class="text-right font-weight-bold" style="white-space: nowrap;">₹{{ formatAmount(getRawTotal()) }}</td>
                         </tr>
                         <tr class="font-weight-bold total-bold border-top border-dark">
-                            <td class="text-right border-right border-dark" colspan="9">R/Off</td>
+                            <td class="text-right border-right border-dark" :colspan="isIgst ? 7 : 9">R/Off</td>
                             <td class="text-right font-weight-bold" style="white-space: nowrap;">{{ formatRoundOff(getRoundOffAmount()) }}</td>
                         </tr>
                         <tr class="font-weight-bold total-bold border-top border-dark">
-                            <td class="text-right border-right border-dark" colspan="9">Invoice Total</td>
+                            <td class="text-right border-right border-dark" :colspan="isIgst ? 7 : 9">Invoice Total</td>
                             <td class="text-right font-weight-bold" style="white-space: nowrap;">₹{{ formatAmount(getGrandTotal()) }}</td>
                         </tr>
                         <tr v-if="amountInWords">
-                            <td colspan="10" class="text-right x-small font-weight-bold border-top border-dark">
+                            <td :colspan="isIgst ? 8 : 10" class="text-right x-small font-weight-bold border-top border-dark">
                                 Total Rupees: {{ amountInWords }} Only
                             </td>
                         </tr>
@@ -193,34 +218,57 @@
                         <tr class="bg-light text-center font-weight-bold">
                             <th rowspan="2" class="border-dark align-middle">HSN/SAC</th>
                             <th rowspan="2" class="border-dark align-middle">Taxable Value</th>
-                            <th colspan="2" class="border-dark">Central Tax</th>
-                            <th colspan="2" class="border-dark">State Tax</th>
+                            <template v-if="isIgst">
+                                <th colspan="2" class="border-dark">Integrated Tax (IGST)</th>
+                            </template>
+                            <template v-else>
+                                <th colspan="2" class="border-dark">Central Tax</th>
+                                <th colspan="2" class="border-dark">State Tax</th>
+                            </template>
                             <th rowspan="2" class="border-dark align-middle">Total Tax Amount</th>
                         </tr>
                         <tr class="bg-light text-center font-weight-bold">
-                            <th class="border-dark">Rate</th>
-                            <th class="border-dark">Amount</th>
-                            <th class="border-dark">Rate</th>
-                            <th class="border-dark">Amount</th>
+                            <template v-if="isIgst">
+                                <th class="border-dark">Rate</th>
+                                <th class="border-dark">Amount</th>
+                            </template>
+                            <template v-else>
+                                <th class="border-dark">Rate</th>
+                                <th class="border-dark">Amount</th>
+                                <th class="border-dark">Rate</th>
+                                <th class="border-dark">Amount</th>
+                            </template>
                         </tr>
                     </thead>
                     <tbody>
                         <tr v-for="hsn in getHsnSummary()" :key="hsn.hsn" class="text-center">
                             <td class="border-dark">{{ hsn.hsn }}</td>
                             <td class="border-dark text-right font-weight-bold">{{ formatAmount(hsn.taxable) }}</td>
-                            <td class="border-dark">{{ formatGstRate(hsn.rate / 2) }}%</td>
-                            <td class="border-dark text-right">{{ formatAmount(hsn.tax / 2) }}</td>
-                            <td class="border-dark">{{ formatGstRate(hsn.rate / 2) }}%</td>
-                            <td class="border-dark text-right">{{ formatAmount(hsn.tax / 2) }}</td>
+                            <template v-if="isIgst">
+                                <td class="border-dark">{{ formatGstRate(hsn.rate) }}%</td>
+                                <td class="border-dark text-right">{{ formatAmount(hsn.tax) }}</td>
+                            </template>
+                            <template v-else>
+                                <td class="border-dark">{{ formatGstRate(hsn.rate / 2) }}%</td>
+                                <td class="border-dark text-right">{{ formatAmount(hsn.tax / 2) }}</td>
+                                <td class="border-dark">{{ formatGstRate(hsn.rate / 2) }}%</td>
+                                <td class="border-dark text-right">{{ formatAmount(hsn.tax / 2) }}</td>
+                            </template>
                             <td class="border-dark text-right font-weight-bold">{{ formatAmount(hsn.tax) }}</td>
                         </tr>
                         <tr class="font-weight-bold text-center bg-light">
                             <td class="border-dark text-right">Total</td>
                             <td class="border-dark text-right font-weight-bold">{{ formatAmount(calculateTotalTaxable()) }}</td>
-                            <td class="border-dark"></td>
-                            <td class="border-dark text-right font-weight-bold">{{ formatAmount(calculateTotalTax() / 2) }}</td>
-                            <td class="border-dark"></td>
-                            <td class="border-dark text-right font-weight-bold">{{ formatAmount(calculateTotalTax() / 2) }}</td>
+                            <template v-if="isIgst">
+                                <td class="border-dark"></td>
+                                <td class="border-dark text-right font-weight-bold">{{ formatAmount(calculateTotalTax()) }}</td>
+                            </template>
+                            <template v-else>
+                                <td class="border-dark"></td>
+                                <td class="border-dark text-right font-weight-bold">{{ formatAmount(calculateTotalTax() / 2) }}</td>
+                                <td class="border-dark"></td>
+                                <td class="border-dark text-right font-weight-bold">{{ formatAmount(calculateTotalTax() / 2) }}</td>
+                            </template>
                             <td class="border-dark text-right font-weight-bold">{{ formatAmount(calculateTotalTax()) }}</td>
                         </tr>
                     </tbody>
@@ -287,6 +335,21 @@ const isByCash = computed(() => {
     const companyName = props.invoice.customer?.company_name || '';
     const name = props.invoice.customer?.name || '';
     return companyName.trim().toUpperCase().includes('BY CASH') || name.trim().toUpperCase().includes('BY CASH');
+});
+
+const isIgst = computed(() => {
+    const compCountry = props.invoice.company?.country_id;
+    const compState = props.invoice.company?.state_id;
+    const custCountry = props.invoice.customer?.country_id;
+    const custState = props.invoice.customer?.state_id;
+
+    if (compCountry && custCountry && Number(compCountry) !== Number(custCountry)) {
+        return true;
+    }
+    if (compState && custState && Number(compState) !== Number(custState)) {
+        return true;
+    }
+    return false;
 });
 
 const printInvoice = () => { window.print(); };

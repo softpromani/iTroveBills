@@ -525,6 +525,8 @@ const submitForm = () => {
     const address = document.getElementById("address")?.value || "";
     const email = document.getElementById("email")?.value || "";
     const gst = document.getElementById("gst")?.value || "";
+    const country_id = document.getElementById("gst_customer_country_id")?.value || "";
+    const state_id = document.getElementById("gst_customer_state_id")?.value || "";
 
     // Validate required fields (Vehicle No is optional for IT firms)
     const isITFirm = props.company?.firm_type?.toString().toUpperCase() === 'IT';
@@ -559,7 +561,9 @@ const submitForm = () => {
         mobile: mobile,
         address: address,
         email: email,
-        gst: gst
+        gst: gst,
+        country_id: country_id || null,
+        state_id: state_id || null,
     };
 
     form.post(

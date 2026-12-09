@@ -3,12 +3,14 @@ import InputError from "@/Components/InputError.vue";
 import InputLabel from "@/Components/InputLabel.vue";
 import TextInput from "@/Components/TextInput.vue";
 import PrimaryButton from "@/Components/PrimaryButton.vue";
+import CountryStateSelect from "@/Components/CountryStateSelect.vue";
 import { Link, useForm, usePage } from "@inertiajs/vue3";
 import { validateUploadedFile } from "@/Utils/fileValidation";
 
 const user = usePage().props.auth.user;
 const props = defineProps({
     editdata: Object,
+    countries: { type: Array, default: () => [] },
 });
 
 const form = useForm({
@@ -21,6 +23,8 @@ const form = useForm({
     address: props.editdata?.address ?? "",
     city: props.editdata?.city ?? "",
     pin: props.editdata?.pin ?? "",
+    country_id: props.editdata?.country_id ?? "",
+    state_id: props.editdata?.state_id ?? "",
     gstin: props.editdata?.gstin ?? "",
     iec: props.editdata?.iec ?? "",
     firm_type: props.editdata?.firm_type ?? "",
@@ -167,7 +171,7 @@ function submit() {
 
 
 <template>
-    <section class="container">
+    <section class="w-full">
         <header>
             <h2 class="text-lg font-medium text-gray-900">Firm Information</h2>
         </header>
@@ -223,6 +227,14 @@ function submit() {
 
                     <InputError class="mt-2" :message="form.errors.pin" />
                 </div>
+                <CountryStateSelect
+                    :countries="props.countries"
+                    v-model:country-id="form.country_id"
+                    v-model:state-id="form.state_id"
+                    :country-error="form.errors.country_id"
+                    :state-error="form.errors.state_id"
+                    id-prefix="firm_"
+                />
                 <div class="mt-2 col-md-6">
                     <InputLabel for="gstin" value="GSTIN" />
 

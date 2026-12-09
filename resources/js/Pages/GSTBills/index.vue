@@ -46,6 +46,8 @@
         </form>
         <CustomerDetailVue
             :billing_user_detail="data"
+            :customer_company="customer_company"
+            :countries="countries"
             :series="series"
             :company="company"
             :customer="customer_id"
@@ -75,10 +77,12 @@ const props = defineProps({
     company: Object,
     customer_id: Number,
     company_id: Number,
+    countries: { type: Array, default: () => [] },
 });
 const series = computed(() => props.inv_no ? props.inv_no : "");
 const CompanyName = computed(() => props.company ? props.company.company_name : "");
 const data = computed(() => props.customer_data ? props.customer_data.customer_detail : null);
+const customer_company = computed(() => props.customer_data ? props.customer_data.customer_company : null);
 
 const form = useForm({
     company_id: props.company_id ? props.company_list.find(c => c.id === props.company_id) : null,

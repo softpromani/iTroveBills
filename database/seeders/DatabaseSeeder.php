@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             StatusSeeder::class, // Add your seeder class here
             SubscriptionPackSeeder::class, // Add your seeder class here
             PaymentTypeSeeder::class, // Add your seeder class here
+            CountryStateSeeder::class,
             // Other seeders
         ]);
     }

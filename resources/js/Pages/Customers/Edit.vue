@@ -148,6 +148,15 @@
                                     :message="form.errors.pin"
                                 />
                             </div>
+                            <CountryStateSelect
+                                :countries="props.countries"
+                                v-model:country-id="form.country_id"
+                                v-model:state-id="form.state_id"
+                                :country-error="form.errors.country_id"
+                                :state-error="form.errors.state_id"
+                                wrapper-class="col-md-6 mt-2"
+                                id-prefix="customer_edit_"
+                            />
                             <div class="col-md-6 mt-2">
                                 <InputLabel for="opening_balance" value="Opening Balance" />
 
@@ -223,11 +232,13 @@ import InputLabel from "@/Components/InputLabel.vue";
 import TextareaInput from "@/Components/TextareaInput.vue";
 import PrimaryButton from "@/Components/PrimaryButton.vue";
 import TextInput from "@/Components/TextInput.vue";
+import CountryStateSelect from "@/Components/CountryStateSelect.vue";
 const props = defineProps({
     edit_customers: Object,
     inv_tax_type : Object,
+    countries: { type: Array, default: () => [] },
 });
-let edata = props.edit_customers.customer_detail;
+let edata = props.edit_customers.customer_detail || {};
 const form = useForm({
     name:edata.name,
     email:edata.email,
@@ -236,6 +247,8 @@ const form = useForm({
     iec:edata.iec,
     city:edata.city,
     pin:edata.pin,
+    country_id: edata.country_id ?? props.edit_customers.customer_company?.country_id ?? "",
+    state_id: edata.state_id ?? props.edit_customers.customer_company?.state_id ?? "",
     address:edata.address,
     tax_type:edata.tax_type,
     opening_balance: props.edit_customers.opening_balance || 0

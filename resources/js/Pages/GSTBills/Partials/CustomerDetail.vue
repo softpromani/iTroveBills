@@ -3,6 +3,7 @@ import InputError from "@/Components/InputError.vue";
 import InputLabel from "@/Components/InputLabel.vue";
 import TextInput from "@/Components/TextInput.vue";
 import PrimaryButton from "@/Components/PrimaryButton.vue";
+import CountryStateSelect from "@/Components/CountryStateSelect.vue";
 import { Link, useForm, usePage } from "@inertiajs/vue3";
 import { ref, watch, computed } from "vue";
 const currentDate = ref("");
@@ -17,6 +18,8 @@ const toggleCard = () => {
 };
 const props = defineProps({
     billing_user_detail: Object,
+    customer_company: Object,
+    countries: { type: Array, default: () => [] },
     series: String,
     customer: Number,
     company: [Number, Object],
@@ -30,8 +33,22 @@ const form = useForm({
     address: props.billing_user_detail?.address ?? "",
     mobile: props.billing_user_detail?.mobile ?? "",
     customer_name: props.billing_user_detail?.name ?? "",
+    country_id: props.billing_user_detail?.country_id ?? props.customer_company?.country_id ?? "",
+    state_id: props.billing_user_detail?.state_id ?? props.customer_company?.state_id ?? "",
     customer: props.customer ?? "",
     company: (typeof props.company === 'object' ? props.company?.id : props.company) ?? "",
+});
+
+const gstTaxModeLabel = computed(() => {
+    const compCountry = typeof props.company === "object" ? props.company?.country_id : null;
+    const compState = typeof props.company === "object" ? props.company?.state_id : null;
+    if (!compCountry || !compState || !form.country_id || !form.state_id) {
+        return "";
+    }
+    if (Number(compCountry) === Number(form.country_id) && Number(compState) === Number(form.state_id)) {
+        return "CGST + SGST (Same Country & State)";
+    }
+    return "IGST Only (Different Country / State)";
 });
 
 // Watch for prop changes to update form
@@ -40,13 +57,15 @@ watch(() => props.company, (val) => {
     form.company = typeof val === 'object' ? val?.id : val;
 });
 watch(() => props.customer, (val) => form.customer = val);
-watch(() => props.billing_user_detail, (val) => {
-    if (val) {
-        form.gst = val.gst ?? "";
-        form.email = val.email ?? "";
-        form.address = val.address ?? "";
-        form.mobile = val.mobile ?? "";
-        form.customer_name = val.name ?? "";
+watch(() => [props.billing_user_detail, props.customer_company], ([val, custComp]) => {
+    if (val || custComp) {
+        form.gst = val?.gst ?? custComp?.gstin ?? "";
+        form.email = val?.email ?? custComp?.email ?? "";
+        form.address = val?.address ?? custComp?.address ?? "";
+        form.mobile = val?.mobile ?? custComp?.mobile ?? "";
+        form.customer_name = val?.name ?? custComp?.company_name ?? "";
+        form.country_id = val?.country_id ?? custComp?.country_id ?? "";
+        form.state_id = val?.state_id ?? custComp?.state_id ?? "";
     } else {
         // Clear fields if no customer selected
         form.gst = "";
@@ -54,6 +73,8 @@ watch(() => props.billing_user_detail, (val) => {
         form.address = "";
         form.mobile = "";
         form.customer_name = "";
+        form.country_id = "";
+        form.state_id = "";
     }
 }, { deep: true });
 </script>
@@ -222,6 +243,21 @@ watch(() => props.billing_user_detail, (val) => {
                                     class="mt-2"
                                     :message="form.errors.gst"
                                 />
+                            </div>
+                            <CountryStateSelect
+                                :countries="props.countries"
+                                v-model:country-id="form.country_id"
+                                v-model:state-id="form.state_id"
+                                :required="false"
+                                id-prefix="gst_customer_"
+                            />
+                            <div class="mt-2 col-12" v-if="gstTaxModeLabel">
+                                <span
+                                    class="inline-block px-3 py-1 text-xs font-semibold rounded-full"
+                                    :class="gstTaxModeLabel.startsWith('IGST') ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800'"
+                                >
+                                    Tax Mode: {{ gstTaxModeLabel }}
+                                </span>
                             </div>
                             <div class="mt-2 col-md-6" v-if="company?.firm_type !== 'IT'">
                                 <InputLabel

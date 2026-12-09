@@ -152,6 +152,14 @@
                                     :message="form.errors.pin"
                                 />
                             </div>
+                            <CountryStateSelect
+                                :countries="props.countries"
+                                v-model:country-id="form.country_id"
+                                v-model:state-id="form.state_id"
+                                :country-error="form.errors.country_id"
+                                :state-error="form.errors.state_id"
+                                id-prefix="customer_"
+                            />
                             <div class="mt-2 col-md-6">
                                 <InputLabel for="opening_balance" value="Opening Balance" />
 
@@ -227,10 +235,12 @@ import InputLabel from "@/Components/InputLabel.vue";
 import TextareaInput from "@/Components/TextareaInput.vue";
 import PrimaryButton from "@/Components/PrimaryButton.vue";
 import TextInput from "@/Components/TextInput.vue";
+import CountryStateSelect from "@/Components/CountryStateSelect.vue";
 const props = defineProps({
     users: Object,
     searchdata: Object,
     inv_tax_type : Object,
+    countries: { type: Array, default: () => [] },
 });
 const form = useForm({
     name: props.searchdata ? props.searchdata.company_name : "",
@@ -238,6 +248,8 @@ const form = useForm({
     mobile: props.searchdata ? props.searchdata.mobile : "",
     gst: props.searchdata ? props.searchdata.gstin : "",
     pin: props.searchdata ? props.searchdata.pin : "",
+    country_id: props.searchdata ? (props.searchdata.country_id ?? "") : "",
+    state_id: props.searchdata ? (props.searchdata.state_id ?? "") : "",
     address: props.searchdata ? props.searchdata.address : "",
     tax_type:props.searchdata?props.searchdata.tax_type : "",
     opening_balance: 0,

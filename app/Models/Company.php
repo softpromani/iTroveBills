@@ -25,6 +25,14 @@ class Company extends Model
     {
         return $this->belongsTo(Status::class,'status');
     }
+    public function country()
+    {
+        return $this->belongsTo(Country::class);
+    }
+    public function state()
+    {
+        return $this->belongsTo(State::class);
+    }
 
     public function ThisYearInvoice(){
          // Calculate the start and end dates for the fiscal year

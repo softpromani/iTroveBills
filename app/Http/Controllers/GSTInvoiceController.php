@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Company;
 use App\Models\CompanyLUT;
+use App\Models\Country;
 use App\Models\GSTInvoice;
 use App\Models\GSTInvoiceItem;
 use App\Models\SellerCustomers;
@@ -30,6 +31,7 @@ class GSTInvoiceController extends Controller
         });
 
         $customer_list = SellerCustomers::dropdownListForSeller(Auth::id());
+        $countries = Country::listWithStates();
 
         if ($request->filled('company_id')) {
             $company_id = is_array($request->company_id) ? $request->company_id['id'] : $request->company_id;
@@ -92,7 +94,8 @@ class GSTInvoiceController extends Controller
 
             $customer_data = null;
             if ($customer_id) {
-                $customer_data = SellerCustomers::where('seller_id', Auth::id())
+                $customer_data = SellerCustomers::with('customerCompany')
+                    ->where('seller_id', Auth::id())
                     ->where('customer_company_id', $customer_id)
                     ->first();
             }
@@ -101,7 +104,8 @@ class GSTInvoiceController extends Controller
                 'customer_list',
                 'company_list',
                 'customer_data',
-                'inv_no'
+                'inv_no',
+                'countries'
             ))->with([
                 'company' => $company_obj,
                 'company_id' => (int)$company_id,
@@ -109,7 +113,7 @@ class GSTInvoiceController extends Controller
             ]);
 
         } else {
-            return Inertia::render('GSTBills/index', compact('customer_list', 'company_list'));
+            return Inertia::render('GSTBills/index', compact('customer_list', 'company_list', 'countries'));
         }
     }
 
@@ -509,7 +513,7 @@ class GSTInvoiceController extends Controller
             $inv_id = $request->invoice_id; // fallback if already plain ID
         }
 
-        $invoice = GSTInvoice::with(['invoiceitems', 'Customer', 'Company.CompanyLut', 'lut'])
+        $invoice = GSTInvoice::with(['invoiceitems', 'Customer.country', 'Customer.state', 'Company.country', 'Company.state', 'Company.CompanyLut', 'lut'])
             ->findOrFail($inv_id);
 
         if ($invoice && !$invoice->lut && $invoice->Company) {
