@@ -191,7 +191,7 @@
                             </td>
                             <td v-if="showVehicleAndPackets">{{ invoice.vehicle_no || "N/A" }}</td>
                             <td v-if="showVehicleAndPackets">{{ invoice.no_packets || "NO PACK" }}</td>
-                            <td>{{invoice.customer.company_name || "N/A" }}</td>
+                            <td>{{ invoice.customer?.company_name || "N/A" }}</td>
 
                             <td>
                                 <div class="dropdown">

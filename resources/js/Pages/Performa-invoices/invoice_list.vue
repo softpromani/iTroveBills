@@ -47,7 +47,7 @@
                             <td>{{ invoice.invoice_number ?? "" }}</td>
                             <td>{{ invoice.invoice_date ?? "" }}</td>
                             <td>{{ invoice.total_ammount ?? "" }}</td>
-                            <td>{{ invoice.customer.company_name ?? "" }}</td>
+                            <td>{{ invoice.customer?.company_name ?? "N/A" }}</td>
 
                             <td>
                                 <div class="dropdown">

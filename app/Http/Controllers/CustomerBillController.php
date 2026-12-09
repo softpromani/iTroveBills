@@ -23,7 +23,6 @@ class CustomerBillController extends Controller
 {
     public function index(Request $request)
     {
-        $customers = SellerCustomers::where('seller_id', Auth::id())->get();
         $companies = Company::where('seller_id', Auth::id())->get();
         $company_list = $companies->map(function ($company) {
             return [
@@ -32,12 +31,7 @@ class CustomerBillController extends Controller
             ];
         });
 
-        $customer_list = $customers->map(function ($customer) {
-            return [
-                'id' => $customer->customer_company_id,
-                'name' => $customer->customer_detail['name'] . '/' . $customer->customer_detail['mobile'],
-            ];
-        });
+        $customer_list = SellerCustomers::dropdownListForSeller(Auth::id());
 
         if ($request->filled('company_id')) {
 
@@ -156,52 +150,9 @@ class CustomerBillController extends Controller
                 return back()->withErrors(['invoice' => 'Invoice number already exists for this company.']);
             }
 
+            $customerId = SellerCustomers::ensureBillCustomerCompanyId(Auth::id(), $customerId, $details);
             if (empty($customerId)) {
-                // Logic to create new customer
-                $name = $details['name'] ?? null;
-                
-                // Only create if name is provided
-                if ($name) {
-                    $gst = $details['gst'] ?? null; // GST might be empty
-                    $email = $details['email'] ?? '';
-                    $mobile = $details['mobile'] ?? '';
-                    $address = $details['address'] ?? '';
-                    
-                    // Try to find existing company by GST if provided
-                    $customerCompany = null;
-                    if ($gst) {
-                        $customerCompany = Company::where('gstin', $gst)->first();
-                    }
-                    
-                    if (!$customerCompany) {
-                        $customerCompany = Company::create([
-                            'company_name' => $name,
-                            'email' => $email,
-                            'mobile' => $mobile,
-                            'gstin' => $gst,
-                            'address' => $address,
-                            'pin' => '000000', // Default
-                            'status' => Status::moduleStatusId('Company','registerd') ?? 1,
-                            'tax_type' => 'gst', // Default
-                        ]);
-                    }
-                    
-                    // Create SellerCustomer link
-                    $sellerCustomer = SellerCustomers::firstOrCreate([
-                        'seller_id' => Auth::id(),
-                        'customer_company_id' => $customerCompany->id,
-                    ], [
-                        'customer_company_data' => json_encode([
-                            'name' => $name,
-                            'email' => $email,
-                            'mobile' => $mobile,
-                            'gst' => $gst,
-                            'address' => $address
-                        ])
-                    ]);
-                    
-                    $customerId = $customerCompany->id;
-                }
+                return back()->withErrors(['customer' => 'Please select or enter a valid customer.']);
             }
 
             $lut = CompanyLUT::where('company_id', $companyId)->latest()->first();
@@ -250,11 +201,14 @@ class CustomerBillController extends Controller
         }
 
         if ($request->filled('customer_name')) {
-            // Option 1: Search in companies table
-            $customerIds = Company::where('company_name', 'like', '%' . $request->customer_name . '%')
+            $companyIds = Company::withTrashed()
+                ->where('company_name', 'like', '%' . $request->customer_name . '%')
                 ->pluck('id');
+            $sellerCustCompanyIds = SellerCustomers::where('seller_id', Auth::id())
+                ->searchByName($request->customer_name)
+                ->pluck('customer_company_id');
 
-            $invoicesQuery->whereIn('customer_company_id', $customerIds);
+            $invoicesQuery->whereIn('customer_company_id', $companyIds->merge($sellerCustCompanyIds)->filter()->unique());
         }
 
         // Financial Year filter (default to current FY if not provided)
@@ -566,7 +520,6 @@ class CustomerBillController extends Controller
     // performa
     public function performa_index(Request $request)
     {
-        $customers = SellerCustomers::where('seller_id', Auth::id())->get();
         $company = Company::where('seller_id', Auth::id())->get();
         $company_list = $company->map(function ($company) {
             return [
@@ -575,12 +528,7 @@ class CustomerBillController extends Controller
             ];
         });
 
-        $customer_list = $customers->map(function ($customer) {
-            return [
-                'id' => $customer->customer_company_id,
-                'name' => $customer->customer_detail['name'] . '/' . $customer->customer_detail['mobile'],
-            ];
-        });
+        $customer_list = SellerCustomers::dropdownListForSeller(Auth::id());
 
         if ($request->filled('company_id')) {
 
@@ -693,47 +641,9 @@ class CustomerBillController extends Controller
                 return back()->withErrors(['invoice' => 'Performa Invoice number already exists for this company.']);
             }
 
+            $customerId = SellerCustomers::ensureBillCustomerCompanyId(Auth::id(), $customerId, $details);
             if (empty($customerId)) {
-                $name = $details['customer_name'] ?? null;
-                if ($name) {
-                    $gst = $details['gst'] ?? null;
-                    $email = $details['email'] ?? '';
-                    $mobile = $details['mobile'] ?? '';
-                    $address = $details['address'] ?? '';
-                    
-                    $customerCompany = null;
-                    if ($gst) {
-                        $customerCompany = Company::where('gstin', $gst)->first();
-                    }
-                    
-                    if (!$customerCompany) {
-                        $customerCompany = Company::create([
-                            'company_name' => $name,
-                            'email' => $email,
-                            'mobile' => $mobile,
-                            'gstin' => $gst,
-                            'address' => $address,
-                            'pin' => '000000',
-                            'status' => Status::moduleStatusId('Company','registerd') ?? 1,
-                            'tax_type' => 'gst',
-                        ]);
-                    }
-                    
-                    SellerCustomers::firstOrCreate([
-                        'seller_id' => Auth::id(),
-                        'customer_company_id' => $customerCompany->id,
-                    ], [
-                        'customer_company_data' => json_encode([
-                            'name' => $name,
-                            'email' => $email,
-                            'mobile' => $mobile,
-                            'gst' => $gst,
-                            'address' => $address
-                        ])
-                    ]);
-                    
-                    $customerId = $customerCompany->id;
-                }
+                return back()->withErrors(['customer' => 'Please select or enter a valid customer.']);
             }
 
             $lut = CompanyLUT::where('company_id', $companyId)->latest()->first();
@@ -844,10 +754,14 @@ class CustomerBillController extends Controller
         }
 
         if ($request->filled('customer_name')) {
-            $customerIds = Company::where('company_name', 'like', '%' . $request->customer_name . '%')
+            $companyIds = Company::withTrashed()
+                ->where('company_name', 'like', '%' . $request->customer_name . '%')
                 ->pluck('id');
+            $sellerCustCompanyIds = SellerCustomers::where('seller_id', Auth::id())
+                ->searchByName($request->customer_name)
+                ->pluck('customer_company_id');
 
-            $invoicesQuery->whereIn('customer_company_id', $customerIds);
+            $invoicesQuery->whereIn('customer_company_id', $companyIds->merge($sellerCustCompanyIds)->filter()->unique());
         }
 
         $invoices = $invoicesQuery->orderBy('created_at', 'desc')->get();

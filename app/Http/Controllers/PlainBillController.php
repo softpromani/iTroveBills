@@ -24,7 +24,6 @@ class PlainBillController extends Controller
     {
         $needs_auth = $request->attributes->get('needs_plain_bill_auth', false);
 
-        $customers = SellerCustomers::where('seller_id', Auth::id())->get();
         $companies = Company::where('seller_id', Auth::id())->get();
         $company_list = $companies->map(function ($company) {
             return [
@@ -33,12 +32,7 @@ class PlainBillController extends Controller
             ];
         });
 
-        $customer_list = $customers->map(function ($customer) {
-            return [
-                'id' => $customer->customer_company_id,
-                'name' => $customer->customer_detail['name'] . '/' . $customer->customer_detail['mobile'],
-            ];
-        });
+        $customer_list = SellerCustomers::dropdownListForSeller(Auth::id());
 
         $inv_no = null;
         $company_obj = null;
@@ -135,34 +129,9 @@ class PlainBillController extends Controller
             return back()->withErrors(['invoice' => 'Plain bill invoice number already exists for this company.']);
         }
 
-        // Simplified customer creation logic as per requirement "same functionality"
-        if (empty($customerId) && !empty($details['name'])) {
-            $customerCompany = Company::firstOrCreate(
-                ['gstin' => $details['gst'] ?? ''],
-                [
-                    'company_name' => $details['name'],
-                    'email' => $details['email'] ?? '',
-                    'mobile' => $details['mobile'] ?? '',
-                    'address' => $details['address'] ?? '',
-                    'pin' => '000000',
-                    'status' => Status::moduleStatusId('Company','registerd') ?? 1,
-                    'tax_type' => 'gst',
-                ]
-            );
-
-            SellerCustomers::firstOrCreate([
-                'seller_id' => Auth::id(),
-                'customer_company_id' => $customerCompany->id,
-            ], [
-                'customer_company_data' => json_encode([
-                    'name' => $details['name'],
-                    'email' => $details['email'] ?? '',
-                    'mobile' => $details['mobile'] ?? '',
-                    'gst' => $details['gst'] ?? '',
-                    'address' => $details['address'] ?? ''
-                ])
-            ]);
-            $customerId = $customerCompany->id;
+        $customerId = SellerCustomers::ensureBillCustomerCompanyId(Auth::id(), $customerId, $details);
+        if (empty($customerId)) {
+            return back()->withErrors(['customer' => 'Please select or enter a valid customer.']);
         }
 
         $lut = CompanyLUT::where('company_id', $companyId)->latest()->first();

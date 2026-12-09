@@ -64,7 +64,7 @@ class GSTInvoice extends Model
     }
     public function Customer()
     {
-        return $this->belongsTo(Company::class, 'customer_company_id');
+        return $this->belongsTo(Company::class, 'customer_company_id')->withTrashed();
     }
     public function invoiceitems()
     {

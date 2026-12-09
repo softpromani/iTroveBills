@@ -42,12 +42,12 @@
                     <tbody>
                         <tr v-for="(customer, index) in customers.data" :key="customer.id">
                             <td>{{ index+1 }}</td>
-                            <td>{{ customer.customer_detail.name??'' }}</td>
-                            <td>{{ customer.customer_detail.email??'' }}</td>
-                            <td>{{ customer.customer_detail.mobile??'' }}</td>
-                            <td>{{ customer.customer_detail.gst??'' }}</td>
-                            <td>{{ customer.customer_detail.pin??'' }}</td>
-                            <td>{{ customer.customer_detail.address??'' }}</td>
+                            <td>{{ customer.customer_detail?.name ?? '' }}</td>
+                            <td>{{ customer.customer_detail?.email ?? '' }}</td>
+                            <td>{{ customer.customer_detail?.mobile ?? '' }}</td>
+                            <td>{{ customer.customer_detail?.gst ?? '' }}</td>
+                            <td>{{ customer.customer_detail?.pin ?? '' }}</td>
+                            <td>{{ customer.customer_detail?.address ?? '' }}</td>
                             <td><div class="dropdown">
                                 <span
                                     class="p-2"
@@ -65,7 +65,7 @@
                                         <a class="ps-3 cursor-pointer text-black no-underline"  @click="confirmUserDeletion(customer.id)" ><i class="fa fa-trash" aria-hidden="true" style="color:rgb(187, 25, 25)"></i> Delete</a>
                                     </li>
                                     <li>
-                                        <Link class="ps-3 text-black no-underline" :href="route('customer.bill')" method="get" :data="{ customer_id: customer.id }" > <i class="fas fa-file-invoice" style="color:blueviolet"></i> Bill</Link>
+                                        <Link class="ps-3 text-black no-underline" :href="route('customer.bill')" method="get" :data="{ customer_id: customer.customer_company_id }" > <i class="fas fa-file-invoice" style="color:blueviolet"></i> Bill</Link>
                                     </li>
                                 </ul>
                             </div></td>
