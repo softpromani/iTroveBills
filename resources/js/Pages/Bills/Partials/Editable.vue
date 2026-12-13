@@ -10,7 +10,7 @@
 
     <transition name="slide-fade">
         <div v-if="showproductCard">
-            <div class="rounded-lg shadow table-responsive">
+            <div class="rounded-lg shadow table-responsive" style="min-height: 240px;">
                 <table class="table table-bordered">
                     <thead class="table-dark">
                         <tr>
@@ -29,10 +29,13 @@
                         <tr v-for="(row, rowIndex) in tableData" :key="rowIndex">
                             <td>{{ rowIndex + 1 }}</td>
 
-                            <!-- Description of Product - contenteditable (like original) -->
-                            <td contenteditable
-                                @input="updateCell(rowIndex, 0, $event)"
-                                @keydown="saveCursor($event)">
+                            <!-- Description of Product -->
+                            <td>
+                                <ProductAutocomplete
+                                    v-model="tableData[rowIndex][0]"
+                                    :products="props.products"
+                                    @select-product="(item) => selectProduct(rowIndex, item)"
+                                />
                             </td>
 
                             <!-- HSN Code with Autocomplete -->
@@ -125,9 +128,11 @@
 import { ref, reactive } from "vue";
 import { useForm } from "@inertiajs/vue3";
 import axios from 'axios';
+import ProductAutocomplete from "@/Components/ProductAutocomplete.vue";
 
 const props = defineProps({
-    company: Object
+    company: Object,
+    products: { type: Array, default: () => [] },
 });
 const form = useForm({});
 
@@ -197,6 +202,13 @@ const selectHsnCode = (rowIndex, item) => {
     tableData.value[rowIndex][1] = item.code;
     showDropdown.value[rowIndex] = false;
     hsnResults.value[rowIndex] = [];
+};
+
+const selectProduct = (rowIndex, item) => {
+    tableData.value[rowIndex][0] = item.name;
+    if (item.hsn_code) {
+        tableData.value[rowIndex][1] = item.hsn_code;
+    }
 };
 
 // Handle input blur

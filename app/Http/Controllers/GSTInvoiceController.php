@@ -7,6 +7,7 @@ use App\Models\CompanyLUT;
 use App\Models\Country;
 use App\Models\GSTInvoice;
 use App\Models\GSTInvoiceItem;
+use App\Models\Product;
 use App\Models\SellerCustomers;
 use App\Models\Status;
 use DateTime;
@@ -32,6 +33,7 @@ class GSTInvoiceController extends Controller
 
         $customer_list = SellerCustomers::dropdownListForSeller(Auth::id());
         $countries = Country::listWithStates();
+        $products = Product::listForUser(Auth::id());
 
         if ($request->filled('company_id')) {
             $company_id = is_array($request->company_id) ? $request->company_id['id'] : $request->company_id;
@@ -105,7 +107,8 @@ class GSTInvoiceController extends Controller
                 'company_list',
                 'customer_data',
                 'inv_no',
-                'countries'
+                'countries',
+                'products'
             ))->with([
                 'company' => $company_obj,
                 'company_id' => (int)$company_id,
@@ -113,7 +116,7 @@ class GSTInvoiceController extends Controller
             ]);
 
         } else {
-            return Inertia::render('GSTBills/index', compact('customer_list', 'company_list', 'countries'));
+            return Inertia::render('GSTBills/index', compact('customer_list', 'company_list', 'countries', 'products'));
         }
     }
 
@@ -236,6 +239,8 @@ class GSTInvoiceController extends Controller
                 ]);
             }
 
+            Product::syncFromInvoiceItems(Auth::id(), $validInvoiceData);
+
             // Commit the transaction
             DB::commit();
 
@@ -258,7 +263,8 @@ class GSTInvoiceController extends Controller
     {
         try {
             $edit_data = GSTInvoice::with(['invoiceitems', 'Customer', 'Company'])->findOrFail($request->invoice_id);
-            return Inertia::render('GSTBills/editbill', compact('edit_data'));
+            $products = Product::listForUser(Auth::id());
+            return Inertia::render('GSTBills/editbill', compact('edit_data', 'products'));
 
         } catch (\Exception $e) {
             return redirect()->route('gst.invoice.list')
@@ -387,6 +393,8 @@ class GSTInvoiceController extends Controller
                     'subtotal_amount' => round($subtotal_amount, 2),
                 ]);
             }
+
+            Product::syncFromInvoiceItems(Auth::id(), $validInvoiceData);
 
             // Commit the transaction
             DB::commit();

@@ -9,10 +9,18 @@ class HsnSacMasterController extends Controller
 {
     public function search(Request $request)
     {
-        $query = $request->get('q', '');
-        $results = HsnSacMaster::where('code', 'like', "%{$query}%")
-            ->orWhere('description', 'like', "%{$query}%")
-            ->limit(10)
+        $query = trim((string) $request->get('q', ''));
+        $builder = HsnSacMaster::query();
+
+        if ($query !== '') {
+            $builder->where(function ($q) use ($query) {
+                $q->where('code', 'like', "%{$query}%")
+                  ->orWhere('description', 'like', "%{$query}%");
+            });
+        }
+
+        $results = $builder->orderBy('code')
+            ->limit(25)
             ->get(['code', 'description']);
 
         return response()->json($results);

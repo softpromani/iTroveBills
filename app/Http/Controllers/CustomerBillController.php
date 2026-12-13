@@ -7,6 +7,7 @@ use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\PerformaInvoice;
 use App\Models\PerformaInvoiceItem;
+use App\Models\Product;
 use App\Models\SellerCustomers;
 use App\Models\Status;
 use App\Models\CompanyLUT;
@@ -32,6 +33,7 @@ class CustomerBillController extends Controller
         });
 
         $customer_list = SellerCustomers::dropdownListForSeller(Auth::id());
+        $products = Product::listForUser(Auth::id());
 
         if ($request->filled('company_id')) {
 
@@ -107,14 +109,15 @@ class CustomerBillController extends Controller
                 'customer_list',
                 'company_list',
                 'customer_data',
-                'inv_no'
+                'inv_no',
+                'products'
             ))->with([
                 'company' => $company_obj,
                 'company_id' => (int)$company_id_val,
                 'customer_id' => $customer_id_val ? (int)$customer_id_val : null
             ]);
         } else {
-            return Inertia::render('Bills/index', compact('customer_list', 'company_list'));
+            return Inertia::render('Bills/index', compact('customer_list', 'company_list', 'products'));
         }
     }
 
@@ -179,6 +182,7 @@ class CustomerBillController extends Controller
                     'rate' => $data[5],
                 ]);
             }
+            Product::syncFromInvoiceItems(Auth::id(), $request->invoicedata);
             return redirect()->route('invoice.list')->with('success', 'Invoice Created Successfully');
         } else {
             return back();
@@ -300,7 +304,8 @@ class CustomerBillController extends Controller
     public function edit(Request $request)
     {
         $edit_data = Invoice::with(['invoiceitems', 'Customer', 'Company'])->find($request->invoice_id);
-        return Inertia::render('Bills/editbill', compact('edit_data'));
+        $products = Product::listForUser(Auth::id());
+        return Inertia::render('Bills/editbill', compact('edit_data', 'products'));
     }
 
     public function update(Request $request)
@@ -339,6 +344,7 @@ class CustomerBillController extends Controller
                     'rate' => $data[5],
                 ]);
             }
+            Product::syncFromInvoiceItems(Auth::id(), $request->invoicedata);
             return redirect()->route('invoice.list')->with('success', 'Invoice Updated Successfully');
         } else {
             return back();
@@ -529,6 +535,7 @@ class CustomerBillController extends Controller
         });
 
         $customer_list = SellerCustomers::dropdownListForSeller(Auth::id());
+        $products = Product::listForUser(Auth::id());
 
         if ($request->filled('company_id')) {
 

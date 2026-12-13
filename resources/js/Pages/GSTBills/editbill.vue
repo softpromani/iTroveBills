@@ -111,7 +111,7 @@
             </transition>
         </section>
         <div>
-            <Editbilldata :invoicedetails="form" :invoiceitem="edit_data.invoiceitems" :invoice-id="edit_data.id" :company="edit_data.company" />
+            <Editbilldata :invoicedetails="form" :invoiceitem="edit_data.invoiceitems" :invoice-id="edit_data.id" :company="edit_data.company" :products="products" />
         </div>
     </AuthenticatedLayout>
 </template>
@@ -130,6 +130,7 @@ import { Link, useForm, usePage } from "@inertiajs/vue3";
 const showCard = ref(true);
 const props = defineProps({
     edit_data: Object,
+    products: { type: Array, default: () => [] },
 });
 
 const toggleCard = () => {

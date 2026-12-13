@@ -54,7 +54,7 @@
             :company_name="CompanyName"
         />
         <div>
-            <Editable :company="company" />
+            <Editable :company="company" :products="products" />
         </div>
     </AuthenticatedLayout>
 </template>
@@ -78,6 +78,7 @@ const props = defineProps({
     customer_id: Number,
     company_id: Number,
     countries: { type: Array, default: () => [] },
+    products: { type: Array, default: () => [] },
 });
 const series = computed(() => props.inv_no ? props.inv_no : "");
 const CompanyName = computed(() => props.company ? props.company.company_name : "");

@@ -294,6 +294,54 @@
             <a
                 class="flex items-center px-6 py-2 mt-4 text-gray-100 no-underline dropdown-toggle"
                 href="#"
+                @click="showingProductMenu = !showingProductMenu"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    class="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true">
+                    <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>
+
+                <span class="mx-3">Products</span>
+            </a>
+            <transition
+                enter-to-class="transition-all duration-300 ease-in-out"
+                enter-from-class="opacity-25 max-h-0"
+                leave-from-class="opacity-100 max-h-xl"
+                leave-to-class="opacity-0 max-h-0"
+            >
+                <div v-show="showingProductMenu">
+                    <ul
+                        class="p-2 mx-4 mt-2 space-y-2 overflow-hidden text-sm font-medium text-white bg-gray-700 bg-opacity-50 rounded-md shadow-inner"
+                        aria-label="submenu"
+                    >
+                        <li class="px-2 py-1 transition-colors duration-150">
+                            <Link
+                                class="text-white no-underline first-letter:w-full"
+                                :href="route('products.create')"
+                                >Add Product</Link
+                            >
+                        </li>
+                        <li class="px-2 py-1 transition-colors duration-150">
+                            <Link
+                                class="text-white no-underline first-letter:w-full"
+                                :href="route('products.index')"
+                                >View Products</Link
+                            >
+                        </li>
+                    </ul>
+                </div>
+            </transition>
+
+            <a
+                class="flex items-center px-6 py-2 mt-4 text-gray-100 no-underline dropdown-toggle"
+                href="#"
                 @click="showingLedgerMenu = !showingLedgerMenu"
             >
                 <svg xmlns="http://www.w3.org/2000/svg"
@@ -832,6 +880,7 @@ export default {
         let showingQuotations = ref(false);
         let showingLedgerMenu = ref(false);
         let showingPartyMenu = ref(false);
+        let showingProductMenu = ref(false);
 
         return {
             showingTwoLevelMenu,
@@ -842,7 +891,8 @@ export default {
             showingGSTInvoices,
             showingQuotations,
             showingLedgerMenu,
-            showingPartyMenu
+            showingPartyMenu,
+            showingProductMenu
         };
     },
 

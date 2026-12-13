@@ -164,7 +164,7 @@
             </div>
         </section>
         <div>
-            <Editbilldata :company="edit_data.company" :invoiceitem ="edit_data.invoiceitems"/>
+            <Editbilldata :company="edit_data.company" :invoiceitem="edit_data.invoiceitems" :products="products"/>
         </div>
     </AuthenticatedLayout>
 </template>
@@ -183,6 +183,7 @@ import { Link, useForm, usePage } from "@inertiajs/vue3";
 const showCard = ref(true);
 const props = defineProps({
     edit_data: Object,
+    products: { type: Array, default: () => [] },
 });
 const toggleCard = () => {
     showCard.value = !showCard.value;

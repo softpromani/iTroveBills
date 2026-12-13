@@ -10,7 +10,7 @@
 
     <transition name="slide-fade">
         <div v-if="showproductCard">
-            <div class="rounded-lg shadow table-responsive">
+            <div class="rounded-lg shadow table-responsive" style="min-height: 240px;">
                 <table class="table table-bordered">
                     <thead class="table-dark">
                         <tr>
@@ -34,13 +34,12 @@
 
                             <!-- Description of Product -->
                             <td>
-                                <input
-                                    type="text"
-                                    :value="row[0]"
-                                    @input="updateCell(rowIndex, 0, $event)"
-                                    @keydown.tab="handleTabNavigation($event, rowIndex, 0)"
-                                    class="form-control border-0 p-1"
-                                    placeholder="Enter description"
+                                <ProductAutocomplete
+                                    v-model="tableData[rowIndex][0]"
+                                    :products="props.products"
+                                    placeholder="Enter or select product"
+                                    @select-product="(item) => selectProduct(rowIndex, item)"
+                                    @keydown-tab="handleTabNavigation($event, rowIndex, 0)"
                                 />
                             </td>
 
@@ -212,9 +211,11 @@
 import { ref, reactive, nextTick } from "vue";
 import { useForm } from "@inertiajs/vue3";
 import axios from 'axios';
+import ProductAutocomplete from "@/Components/ProductAutocomplete.vue";
 
 const props = defineProps({
-    company: Object
+    company: Object,
+    products: { type: Array, default: () => [] },
 });
 
 const form = useForm({});
@@ -401,6 +402,13 @@ const selectHsnCode = (rowIndex, item) => {
             fieldRefs.value[nextFieldKey].focus();
         }
     });
+};
+
+const selectProduct = (rowIndex, item) => {
+    tableData.value[rowIndex][0] = item.name;
+    if (item.hsn_code) {
+        tableData.value[rowIndex][1] = item.hsn_code;
+    }
 };
 
 // Handle GST Percentage input
