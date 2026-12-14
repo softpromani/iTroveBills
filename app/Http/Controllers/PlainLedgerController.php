@@ -109,6 +109,7 @@ class PlainLedgerController extends Controller
             'voucher_no' => $request->voucher_no,
             'amount' => $request->amount,
             'date' => $request->date,
+            'description' => $request->description,
         ]);
 
         return redirect()->route('ink.index')->with('success', 'Plain Ledger entry created successfully.');
@@ -196,6 +197,7 @@ class PlainLedgerController extends Controller
             'voucher_no' => $request->voucher_no,
             'amount' => $request->amount,
             'date' => $request->date,
+            'description' => $request->description,
         ]);
 
         return redirect()->route('ink.index')->with('success', 'Plain Ledger entry updated successfully.');
@@ -228,6 +230,7 @@ class PlainLedgerController extends Controller
             'voucher_no' => 'nullable|string|max:100',
             'amount' => 'required|numeric|min:0',
             'date' => 'required|date',
+            'description' => 'nullable|string|max:1000',
         ]);
     }
 
@@ -324,6 +327,7 @@ class PlainLedgerController extends Controller
             return [
                 'date' => $item->date,
                 'particulars' => $item->particular_type ?: 'Plain Transaction',
+                'description' => $item->description,
                 'vch_type' => ucfirst($item->payment_type),
                 'vch_no' => $item->voucher_no ?: $item->id,
                 'debit' => $item->type === 'debit' ? (float)$item->amount : 0,

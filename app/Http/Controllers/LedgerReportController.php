@@ -99,6 +99,7 @@ class LedgerReportController extends Controller
             return [
                 'date' => $item->date,
                 'particulars' => $item->particular_type ?: ($item->description ?: ($item->type === 'debit' ? 'Debit Adjustment' : 'Payment Received')),
+                'description' => $item->description,
                 'vch_type' => ucfirst($item->payment_type),
                 'vch_no' => $item->voucher_no ?: $item->id,
                 'debit' => $item->type === 'debit' ? (float)$item->amount : 0,

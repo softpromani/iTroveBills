@@ -102,7 +102,10 @@
                                 <!-- Primary Transactions -->
                                 <tr v-for="(tx, index) in report_data.transactions" :key="index">
                                     <td class="border border-gray-400 p-2">{{ formatDate(tx.date) }}</td>
-                                    <td class="border border-gray-400 p-2">{{ tx.particulars }}</td>
+                                    <td class="border border-gray-400 p-2">
+                                        <div>{{ tx.particulars }}</div>
+                                        <div v-if="tx.description" class="text-xs text-gray-600">{{ tx.description }}</div>
+                                    </td>
                                     <td class="border border-gray-400 p-2">{{ tx.vch_type }}</td>
                                     <td class="border border-gray-400 p-2 font-semibold">{{ tx.vch_no }}</td>
                                     <td class="border border-gray-400 p-2 text-right">

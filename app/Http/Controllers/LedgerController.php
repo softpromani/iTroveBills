@@ -54,6 +54,7 @@ class LedgerController extends Controller
             'voucher_no' => $request->voucher_no,
             'amount' => $request->amount,
             'date' => $request->date,
+            'description' => $request->description,
         ]);
 
         return redirect()->route('ledgers.index')->with('success', 'Ledger entry created successfully.');
@@ -98,6 +99,7 @@ class LedgerController extends Controller
             'voucher_no' => $request->voucher_no,
             'amount' => $request->amount,
             'date' => $request->date,
+            'description' => $request->description,
         ]);
 
         return redirect()->route('ledgers.index')->with('success', 'Ledger entry updated successfully.');
@@ -128,6 +130,7 @@ class LedgerController extends Controller
             'voucher_no' => 'nullable|string|max:100',
             'amount' => 'required|numeric|min:0',
             'date' => 'required|date',
+            'description' => 'nullable|string|max:1000',
         ]);
     }
 }

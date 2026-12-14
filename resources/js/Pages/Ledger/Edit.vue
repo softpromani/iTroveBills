@@ -92,6 +92,18 @@
                                     <InputError class="mt-2" :message="form.errors.amount" />
                                 </div>
 
+                                <div class="col-span-1 md:col-span-2">
+                                    <InputLabel for="description" value="Description" />
+                                    <TextareaInput
+                                        id="description"
+                                        v-model="form.description"
+                                        class="mt-1 block w-full"
+                                        rows="3"
+                                        placeholder="Enter description (optional)"
+                                    />
+                                    <InputError class="mt-2" :message="form.errors.description" />
+                                </div>
+
 
                             </div>
 
@@ -156,6 +168,7 @@ const form = useForm({
     voucher_no: props.ledger.voucher_no || "",
     amount: props.ledger.amount,
     date: props.ledger.date,
+    description: props.ledger.description || "",
 });
 
 onMounted(() => {
